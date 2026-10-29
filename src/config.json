@@ -1,10 +1,31 @@
 {
   "visualizer": {
-    "defaultFrequencyRange": [261.6256, 523.2511],
-    "limitedRrequencyRange": [120, 2000],
     "pitchLineCentsRange": [-3000, 4000],
-    "centsAroundPitchExtrema": 50,
     "pitchReadingHorizontalSpacing": 1,
-    "domHeightPct": 94.4
+    "domHeightPct": 94.4,
+    "pitchFrame": {
+      "DEFAULT_FREQ_RANGE": [261.6256, 523.2511],
+      "LIMITED_FREQ_RANGE": [120, 2000],
+      "VBOX_W": 500,
+      "CENTS_AROUND_PITCH_EXTREMA": 100,
+      "READING_INCREMENT": 1,
+      "CENTS_INCREMENT": 100,
+      "WINDOW_MIN_CENTS": -3000,
+      "WINDOW_MAX_CENTS": 4000,
+      "PITCH_LINE_DIMS": {
+        "xOffset": 11,
+        "width": 0.2
+      },
+      "SCROLLBAR_DIMS": {
+        "width": 0.5,
+        "height": 5
+      },
+      "PITCH_LABEL_DIMS": {
+        "startOffset": 3,
+        "fontSize": 4,
+        "yOffset": 1.5
+      },
+      "VISIBLE_PITCH_RANGE_RATIO": 1.5
+    }
   }
 }
