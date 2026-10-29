@@ -5,42 +5,41 @@ import * as math from "./math";
 import { GRADIENT } from "./setup";
 import { PitchProps } from "./types";
 
-const VBOX_W = 500;
 
-const DEFAULT_FREQ_FLOOR = config.visualizer.defaultFrequencyRange[0];
-const DEFAULT_FREQ_CEIL = config.visualizer.defaultFrequencyRange[1];
-const HARD_FREQ_FLOOR = config.visualizer.limitedRrequencyRange[0];
-const HARD_FREQ_CEIL = config.visualizer.limitedRrequencyRange[1];
+const pf = config.visualizer.pitchFrame
 
-
-const READING_INCREMENT = 1;
-const CENTS_INCREMENT = 100;
-const WINDOW_HEIGHT_PADDING = config.visualizer.centsAroundPitchExtrema;
-const PITCH_LINE_X_OFFSET = 11;
+const DEFAULT_FREQ_FLOOR = pf.DEFAULT_FREQ_RANGE[0];
+const DEFAULT_FREQ_CEIL = pf.DEFAULT_FREQ_RANGE[1];
+const HARD_FREQ_FLOOR = pf.LIMITED_FREQ_RANGE[0];
+const HARD_FREQ_CEIL = pf.LIMITED_FREQ_RANGE[1];
 
 export function PitchFrame(props: PitchProps) {
-  const VBOX_H = VBOX_W * window.innerHeight / window.innerWidth
+  const VBOX_H = pf.VBOX_W * window.innerHeight / window.innerWidth
 
   const REFERENCE_FREQ = intonation.A
   const [centsFloor, setCentsFloor] = useState<number>(intonation.intervalToCents(REFERENCE_FREQ, DEFAULT_FREQ_FLOOR))
   const [centsCeil, setCentsCeil] = useState<number>(intonation.intervalToCents(REFERENCE_FREQ, DEFAULT_FREQ_CEIL))
 
 
+  const setWindowHeight = (freqMin: number, freqMax: number) => {
+    if (!(freqMin < freqMax)) { refreshWindowHeight() }
+    const centsMin = freqMin < HARD_FREQ_FLOOR ? HARD_FREQ_FLOOR : intonation.intervalToCents(REFERENCE_FREQ, freqMin)
+    const centsMax = freqMax > HARD_FREQ_CEIL ? HARD_FREQ_CEIL : intonation.intervalToCents(REFERENCE_FREQ, freqMax)
+    setCentsFloor(centsMin)
+    setCentsCeil(centsMax)
+  }
   const recalculateWindowHeight = (newPitch: number) => {
-    if (newPitch > HARD_FREQ_CEIL || newPitch < HARD_FREQ_FLOOR) { return }
+    if (newPitch > HARD_FREQ_CEIL + pf.CENTS_AROUND_PITCH_EXTREMA || newPitch < HARD_FREQ_FLOOR - pf.CENTS_AROUND_PITCH_EXTREMA) { return }
 
     const newCents = intonation.intervalToCents(REFERENCE_FREQ, newPitch)
 
-    if (newCents < centsFloor) { setCentsFloor(newCents - WINDOW_HEIGHT_PADDING) }
-    if (newCents > centsCeil) { setCentsCeil(newCents + WINDOW_HEIGHT_PADDING) }
+    if (newCents < centsFloor) { setCentsFloor(newCents - pf.CENTS_AROUND_PITCH_EXTREMA) }
+    if (newCents > centsCeil) { setCentsCeil(newCents + pf.CENTS_AROUND_PITCH_EXTREMA) }
   }
-  const resetWindowHeight = () => {
-    setCentsFloor(intonation.intervalToCents(REFERENCE_FREQ, DEFAULT_FREQ_FLOOR))
-    setCentsCeil(intonation.intervalToCents(REFERENCE_FREQ, DEFAULT_FREQ_CEIL))
-  }
+  const refreshWindowHeight = () => { setWindowHeight(DEFAULT_FREQ_FLOOR, DEFAULT_FREQ_CEIL) }
 
 
-  const [scrollBarX, setScrollBarX] = useState<number>(PITCH_LINE_X_OFFSET)
+  const [scrollBarX, setScrollBarX] = useState<number>(pf.PITCH_LINE_DIMS.xOffset)
   const [pitches, setPitches] = useState<number[]>([])
   const [path, setPath] = useState<string>("")
 
@@ -56,7 +55,6 @@ export function PitchFrame(props: PitchProps) {
   const pitchPointY = calculateYFromFreq(props.pitch.frequency)
 
 
-
   const getPointsFromYValues = (yValues: number[]) => {
     const points = yValues
       .map((value, ix) => {
@@ -64,7 +62,7 @@ export function PitchFrame(props: PitchProps) {
           (value === -1 || yValues.at(ix - 1) === -1)
            ?
           'M ': ''
-        }${READING_INCREMENT * ix + PITCH_LINE_X_OFFSET} ${value}`
+        }${pf.READING_INCREMENT * ix + pf.PITCH_LINE_DIMS.xOffset} ${value}`
       })
       .join(' ')
     
@@ -78,16 +76,24 @@ export function PitchFrame(props: PitchProps) {
   
 
   useEffect(() => {
-    if (scrollBarX > VBOX_W) {
-      setScrollBarX(PITCH_LINE_X_OFFSET)
+    if (scrollBarX > pf.VBOX_W) {
+      setScrollBarX(pf.PITCH_LINE_DIMS.xOffset)
       setPitches([])
-      resetWindowHeight()
+      // resetWindowHeight()
     } else {
-      setScrollBarX(scrollBarX + READING_INCREMENT)
+      setScrollBarX(scrollBarX + pf.READING_INCREMENT)
       pitches.push(props.pitch.frequency)
       setPitches(pitches)
-      recalculateWindowHeight(props.pitch.frequency)
+      // recalculateWindowHeight(props.pitch.frequency)
     }
+
+    if (props.pitch.frequency < HARD_FREQ_CEIL && props.pitch.frequency > HARD_FREQ_FLOOR) {
+      setWindowHeight(
+        props.pitch.frequency * 1 / pf.VISIBLE_PITCH_RANGE_RATIO,
+        props.pitch.frequency * pf.VISIBLE_PITCH_RANGE_RATIO
+      )
+    }
+
     
     setPath(getPointsFromPitches())
   }, [props.pitch.frequency])
@@ -95,14 +101,14 @@ export function PitchFrame(props: PitchProps) {
 
 
   return (
-    <svg viewBox={`0 0 ${VBOX_W} ${VBOX_H}`} xmlns="http://www.w3.org/2000/svg">
+    <svg viewBox={`0 0 ${pf.VBOX_W} ${VBOX_H}`} xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="GradientWindow" gradientTransform="rotate(90)">
           {
             GRADIENT.map((stop, ix) => (
               <stop
                 key={ix}
-                offset={`${stop.position*100}%`}
+                offset={`${stop.position * 100}%`}
                 stopColor={`rgb(${stop.r}, ${stop.g}, ${stop.b})`}
               />
             ))
@@ -111,16 +117,16 @@ export function PitchFrame(props: PitchProps) {
       </defs>
 
       {
-        math.range(-2000 + CENTS_INCREMENT / 2, 4000 - CENTS_INCREMENT / 2, CENTS_INCREMENT)
+        math.range(pf.WINDOW_MIN_CENTS + pf.CENTS_INCREMENT / 2, pf.WINDOW_MAX_CENTS - pf.CENTS_INCREMENT / 2, pf.CENTS_INCREMENT)
         .map((cents, ix) => {
-          const gradientWindowHeight = calculateYFromCents(0) - calculateYFromCents(CENTS_INCREMENT)
+          const gradientWindowHeight = calculateYFromCents(0) - calculateYFromCents(pf.CENTS_INCREMENT)
           
           return (
             <rect
               key={ix}
               x={0}
               y={calculateYFromCents(cents)}
-              width={VBOX_W}
+              width={pf.VBOX_W}
               height={gradientWindowHeight}
               fill="url(#GradientWindow)"
             />
@@ -129,7 +135,7 @@ export function PitchFrame(props: PitchProps) {
       }
 
       <g style={{ mixBlendMode: "screen" }}>
-        <rect x={0} y={0} width={VBOX_W} height={VBOX_H} fill="white"/>
+        <rect x={0} y={0} width={pf.VBOX_W} height={VBOX_H} fill="white"/>
         <path d={path} stroke="black" strokeWidth={1} fill="none"/>
         {
           pitchPointY > 0 && (
@@ -139,7 +145,7 @@ export function PitchFrame(props: PitchProps) {
       </g>
 
       {
-        math.range(-3000, 4000, CENTS_INCREMENT)
+        math.range(pf.WINDOW_MIN_CENTS, pf.WINDOW_MAX_CENTS, pf.CENTS_INCREMENT)
           .map((cents, ix) => {
             const yValue = calculateYFromCents(cents) - 0.1
             const freq = intonation.centsToInterval(intonation.A, cents)
@@ -147,18 +153,25 @@ export function PitchFrame(props: PitchProps) {
 
             return (
               <g key={ix}>
-                <text x={3} y={yValue + 1.5} fontSize={4} fontStyle="italic">{pitch.pitchClass}{pitch.octave}</text>
-                <rect x={PITCH_LINE_X_OFFSET} y={yValue} width={VBOX_W} height={0.2}/>
+                <text
+                  x={pf.PITCH_LABEL_DIMS.startOffset}
+                  y={yValue + pf.PITCH_LABEL_DIMS.yOffset}
+                  fontSize={pf.PITCH_LABEL_DIMS.fontSize}
+                  fontStyle="italic"
+                >
+                  {pitch.pitchClass}{pitch.octave}
+                </text>
+                <rect x={pf.PITCH_LINE_DIMS.xOffset} y={yValue} width={pf.VBOX_W} height={pf.PITCH_LINE_DIMS.width}/>
               </g>
             )
           })
       }
 
-      <rect x={scrollBarX} y={VBOX_H - 5} width={0.5} height={5}/>
+      <rect x={scrollBarX} y={VBOX_H - 5} width={pf.SCROLLBAR_DIMS.width} height={pf.SCROLLBAR_DIMS.height}/>
 
       <rect
         x={0} y={0}
-        width={VBOX_W} height={VBOX_H}
+        width={pf.VBOX_W} height={VBOX_H}
         fill="#00000000"
         stroke="#000"
         strokeWidth={3}
