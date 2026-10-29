@@ -1,12 +1,13 @@
 export const inTuneTolerance = 0.08
 
 export const GRADIENT = [
-  { r: 128, g: 56,  b: 131, position: 0.00 },
+  { r: 128, g: 56,  b: 131, position: 0.00 }, // top
   { r: 255, g: 47,  b: 47,  position: 0.10 },
   { r: 242, g: 255, b: 0,   position: 0.50 - 1.2 * inTuneTolerance },
-  { r: 0,   g: 255, b: 47,  position: 0.50 },
+  { r: 0,   g: 255, b: 47,  position: 0.50 }, // middle
   { r: 0,   g: 255, b: 242, position: 0.50 + 1.2 * inTuneTolerance },
-  { r: 128, g: 56,  b: 131, position: 1.00 }
+  { r: 0,   g: 96,  b: 199, position: 0.70 },
+  { r: 128, g: 56,  b: 131, position: 1.00 }  // bottom
 ]
 
 // export const GRADIENT = [
