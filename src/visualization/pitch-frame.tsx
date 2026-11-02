@@ -107,56 +107,60 @@ export function PitchFrame(props: PitchProps) {
         </linearGradient>
       </defs>
 
-      {
-        math.range(pf.WINDOW_MIN_CENTS + pf.CENTS_INCREMENT / 2, pf.WINDOW_MAX_CENTS - pf.CENTS_INCREMENT / 2, pf.CENTS_INCREMENT)
-        .map((cents, ix) => {
-          const gradientWindowHeight = calculateYFromCents(0) - calculateYFromCents(pf.CENTS_INCREMENT)
-          
-          return (
-            <rect
-              key={ix}
-              x={0}
-              y={calculateYFromCents(cents)}
-              width={pf.VBOX_W}
-              height={gradientWindowHeight}
-              fill="url(#GradientWindow)"
-            />
-          )
-        })
-      }
-
-      <g style={{ mixBlendMode: "screen" }}>
-        <rect x={0} y={0} width={pf.VBOX_W} height={VBOX_H} fill="white"/>
-        <path d={path} stroke="black" strokeWidth={1} fill="none"/>
+      <g>
         {
-          pitchPointY > 0 && (
-            <circle r={1} cx={scrollBarX} cy={pitchPointY} fill="black"/>
-          )
+          math.range(pf.WINDOW_MIN_CENTS, pf.WINDOW_MAX_CENTS, pf.CENTS_INCREMENT)
+            .map((cents, ix) => {
+              const yValue = calculateYFromCents(cents) - 0.1
+              const freq = intonation.centsToInterval(intonation.A, cents)
+              const pitch = intonation.calculateIntonation(freq)
+
+              return (
+                <g key={ix}>
+                  <text
+                    x={pf.PITCH_LABEL_DIMS.startOffset}
+                    y={yValue + pf.PITCH_LABEL_DIMS.yOffset}
+                    fontSize={pf.PITCH_LABEL_DIMS.fontSize}
+                    fontStyle="italic"
+                  >
+                    {pitch.pitchClass}{pitch.octave}
+                  </text>
+                  <rect x={pf.PITCH_LINE_DIMS.xOffset} y={yValue} width={pf.VBOX_W} height={pf.PITCH_LINE_DIMS.width}/>
+                </g>
+              )
+            })
         }
       </g>
 
-      {
-        math.range(pf.WINDOW_MIN_CENTS, pf.WINDOW_MAX_CENTS, pf.CENTS_INCREMENT)
-          .map((cents, ix) => {
-            const yValue = calculateYFromCents(cents) - 0.1
-            const freq = intonation.centsToInterval(intonation.A, cents)
-            const pitch = intonation.calculateIntonation(freq)
-
-            return (
-              <g key={ix}>
-                <text
-                  x={pf.PITCH_LABEL_DIMS.startOffset}
-                  y={yValue + pf.PITCH_LABEL_DIMS.yOffset}
-                  fontSize={pf.PITCH_LABEL_DIMS.fontSize}
-                  fontStyle="italic"
-                >
-                  {pitch.pitchClass}{pitch.octave}
-                </text>
-                <rect x={pf.PITCH_LINE_DIMS.xOffset} y={yValue} width={pf.VBOX_W} height={pf.PITCH_LINE_DIMS.width}/>
-              </g>
+      <g>
+        <g mask="url(#pitch-line)">
+          {
+            math.range(pf.WINDOW_MIN_CENTS + pf.CENTS_INCREMENT / 2, pf.WINDOW_MAX_CENTS - pf.CENTS_INCREMENT / 2, pf.CENTS_INCREMENT)
+            .map((cents, ix) => {
+              const gradientWindowHeight = calculateYFromCents(0) - calculateYFromCents(pf.CENTS_INCREMENT)
+              
+              return (
+                <rect
+                  key={ix}
+                  x={0}
+                  y={calculateYFromCents(cents)}
+                  width={pf.VBOX_W}
+                  height={gradientWindowHeight}
+                  fill="url(#GradientWindow)"
+                />
+              )
+            })
+          }
+        </g>
+        <mask id="pitch-line" type="alpha">
+          <path d={path} stroke="white" strokeWidth={1} fill="none"/>
+          {
+            pitchPointY > 0 && (
+              <circle r={1} cx={scrollBarX} cy={pitchPointY} fill="white"/>
             )
-          })
-      }
+          }
+        </mask>
+      </g>
 
       <rect x={scrollBarX} y={VBOX_H - 5} width={pf.SCROLLBAR_DIMS.width} height={pf.SCROLLBAR_DIMS.height}/>
 
