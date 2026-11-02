@@ -22,8 +22,8 @@ export function PitchFrame(props: PitchProps) {
 
 
   const setWindowHeight = (freqMin: number, freqMax: number) => {
-    const centsMin = freqMin < HARD_FREQ_FLOOR ? HARD_FREQ_FLOOR : intonation.intervalToCents(REFERENCE_FREQ, freqMin)
-    const centsMax = freqMax > HARD_FREQ_CEIL ? HARD_FREQ_CEIL : intonation.intervalToCents(REFERENCE_FREQ, freqMax)
+    const centsMin = intonation.intervalToCents(REFERENCE_FREQ, (freqMin < HARD_FREQ_FLOOR ? HARD_FREQ_FLOOR : freqMin))
+    const centsMax = intonation.intervalToCents(REFERENCE_FREQ, (freqMax > HARD_FREQ_CEIL ? HARD_FREQ_CEIL : freqMax))
     if (!(centsMin < centsMax)) { refreshWindowHeight() }
 
     setCentsFloor(centsMin)
