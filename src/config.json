@@ -25,7 +25,7 @@
         "yOffset": 1.5
       },
       "VISIBLE_PITCH_RANGE_RATIO": 1.4,
-      "LIFT_ON_LEAP_RATIO_THRESHOLD": 2
+      "LIFT_ON_LEAP_RATIO_THRESHOLD": 3
     }
   }
 }

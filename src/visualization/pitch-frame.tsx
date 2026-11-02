@@ -14,16 +14,16 @@ const HARD_FREQ_FLOOR = pf.LIMITED_FREQ_RANGE[0];
 const HARD_FREQ_CEIL = pf.LIMITED_FREQ_RANGE[1];
 
 export function PitchFrame(props: PitchProps) {
+  const REFERENCE_FREQ = intonation.A
+  const int2c = (freq: number) => intonation.intervalToCents(REFERENCE_FREQ, freq)
   const VBOX_H = pf.VBOX_W * window.innerHeight / window.innerWidth
 
-  const REFERENCE_FREQ = intonation.A
-  const [centsFloor, setCentsFloor] = useState<number>(intonation.intervalToCents(REFERENCE_FREQ, DEFAULT_FREQ_FLOOR))
-  const [centsCeil, setCentsCeil] = useState<number>(intonation.intervalToCents(REFERENCE_FREQ, DEFAULT_FREQ_CEIL))
-
+  const [centsFloor, setCentsFloor] = useState<number>(int2c(DEFAULT_FREQ_FLOOR))
+  const [centsCeil, setCentsCeil] = useState<number>(int2c(DEFAULT_FREQ_CEIL))
 
   const setWindowHeight = (freqMin: number, freqMax: number) => {
-    const centsMin = intonation.intervalToCents(REFERENCE_FREQ, (freqMin < HARD_FREQ_FLOOR ? HARD_FREQ_FLOOR : freqMin))
-    const centsMax = intonation.intervalToCents(REFERENCE_FREQ, (freqMax > HARD_FREQ_CEIL ? HARD_FREQ_CEIL : freqMax))
+    const centsMin = int2c(freqMin < HARD_FREQ_FLOOR ? HARD_FREQ_FLOOR : freqMin)
+    const centsMax = int2c(freqMax > HARD_FREQ_CEIL ? HARD_FREQ_CEIL : freqMax)
     if (!(centsMin < centsMax)) { refreshWindowHeight() }
 
     setCentsFloor(centsMin)
@@ -41,10 +41,7 @@ export function PitchFrame(props: PitchProps) {
     const yValue = ((cents - centsFloor) / (centsCeil - centsFloor)) * (-1 * VBOX_H) + VBOX_H
     return Number.isNaN(yValue) ? -1 : yValue
   }
-  const calculateYFromFreq = (freq: number) => {
-    const cents = intonation.intervalToCents(REFERENCE_FREQ, freq)
-    return calculateYFromCents(cents)
-  }
+  const calculateYFromFreq = (freq: number) => { return calculateYFromCents(int2c(freq)) }
   const pitchPointY = calculateYFromFreq(props.pitch.frequency)
 
 
@@ -86,9 +83,11 @@ export function PitchFrame(props: PitchProps) {
         props.pitch.frequency * pf.VISIBLE_PITCH_RANGE_RATIO
       )
     }
-    
-    setPath(getPointsFromPitches())
   }, [props.pitch.frequency])
+
+  useEffect(() => {
+    setPath(getPointsFromPitches())
+  }, [centsFloor, centsCeil])
 
 
   return (
