@@ -130,7 +130,7 @@ export function PitchFrame(props: PitchProps) {
         <path d={path} stroke="black" strokeWidth={1} fill="none"/>
         {
           pitchPointY > 0 && (
-            <circle r={1} cx={scrollBarX} cy={VBOX_H / 2} fill="black"/> // fill={gradientValByPitch(props.pitch)}
+            <circle r={1} cx={scrollBarX} cy={pitchPointY} fill="black"/>
           )
         }
       </g>
