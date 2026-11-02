@@ -29,14 +29,6 @@ export function PitchFrame(props: PitchProps) {
     setCentsFloor(centsMin)
     setCentsCeil(centsMax)
   }
-  // const recalculateWindowHeight = (newPitch: number) => {
-  //   if (newPitch > HARD_FREQ_CEIL + pf.CENTS_AROUND_PITCH_EXTREMA || newPitch < HARD_FREQ_FLOOR - pf.CENTS_AROUND_PITCH_EXTREMA) { return }
-
-  //   const newCents = intonation.intervalToCents(REFERENCE_FREQ, newPitch)
-
-  //   if (newCents < centsFloor) { setCentsFloor(newCents - pf.CENTS_AROUND_PITCH_EXTREMA) }
-  //   if (newCents > centsCeil) { setCentsCeil(newCents + pf.CENTS_AROUND_PITCH_EXTREMA) }
-  // }
   const refreshWindowHeight = () => { setWindowHeight(DEFAULT_FREQ_FLOOR, DEFAULT_FREQ_CEIL) }
 
 
@@ -65,7 +57,6 @@ export function PitchFrame(props: PitchProps) {
           (value === -1 || prevValue === -1 || prevValue > pf.LIFT_ON_LEAP_RATIO_THRESHOLD * value || prevValue < (1 / pf.LIFT_ON_LEAP_RATIO_THRESHOLD) * value)
            ?
           'M ': ''
-          // 'M ': ''
         }${pf.READING_INCREMENT * ix + pf.PITCH_LINE_DIMS.xOffset} ${value}`
       })
       .join(' ')
@@ -83,12 +74,10 @@ export function PitchFrame(props: PitchProps) {
     if (scrollBarX > pf.VBOX_W) {
       setScrollBarX(pf.PITCH_LINE_DIMS.xOffset)
       setPitches([])
-      // resetWindowHeight()
     } else {
       setScrollBarX(scrollBarX + pf.READING_INCREMENT)
       pitches.push(props.pitch.frequency)
       setPitches(pitches)
-      // recalculateWindowHeight(props.pitch.frequency)
     }
 
     if (props.pitch.frequency < HARD_FREQ_CEIL && props.pitch.frequency > HARD_FREQ_FLOOR) {
@@ -97,11 +86,9 @@ export function PitchFrame(props: PitchProps) {
         props.pitch.frequency * pf.VISIBLE_PITCH_RANGE_RATIO
       )
     }
-
     
     setPath(getPointsFromPitches())
   }, [props.pitch.frequency])
-
 
 
   return (
