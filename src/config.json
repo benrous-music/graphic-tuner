@@ -8,7 +8,7 @@
       "LIMITED_FREQ_RANGE": [120, 2000],
       "VBOX_W": 500,
       "CENTS_AROUND_PITCH_EXTREMA": 100,
-      "READING_INCREMENT": 1,
+      "READING_INCREMENT": 2,
       "CENTS_INCREMENT": 100,
       "WINDOW_MIN_CENTS": -3000,
       "WINDOW_MAX_CENTS": 4000,
@@ -25,7 +25,8 @@
         "fontSize": 4,
         "yOffset": 1.5
       },
-      "VISIBLE_PITCH_RANGE_RATIO": 1.5
+      "VISIBLE_PITCH_RANGE_RATIO": 1.4,
+      "LIFT_ON_LEAP_RATIO_THRESHOLD": 2
     }
   }
 }

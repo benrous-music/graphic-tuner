@@ -22,20 +22,21 @@ export function PitchFrame(props: PitchProps) {
 
 
   const setWindowHeight = (freqMin: number, freqMax: number) => {
-    if (!(freqMin < freqMax)) { refreshWindowHeight() }
     const centsMin = freqMin < HARD_FREQ_FLOOR ? HARD_FREQ_FLOOR : intonation.intervalToCents(REFERENCE_FREQ, freqMin)
     const centsMax = freqMax > HARD_FREQ_CEIL ? HARD_FREQ_CEIL : intonation.intervalToCents(REFERENCE_FREQ, freqMax)
+    if (!(centsMin < centsMax)) { refreshWindowHeight() }
+
     setCentsFloor(centsMin)
     setCentsCeil(centsMax)
   }
-  const recalculateWindowHeight = (newPitch: number) => {
-    if (newPitch > HARD_FREQ_CEIL + pf.CENTS_AROUND_PITCH_EXTREMA || newPitch < HARD_FREQ_FLOOR - pf.CENTS_AROUND_PITCH_EXTREMA) { return }
+  // const recalculateWindowHeight = (newPitch: number) => {
+  //   if (newPitch > HARD_FREQ_CEIL + pf.CENTS_AROUND_PITCH_EXTREMA || newPitch < HARD_FREQ_FLOOR - pf.CENTS_AROUND_PITCH_EXTREMA) { return }
 
-    const newCents = intonation.intervalToCents(REFERENCE_FREQ, newPitch)
+  //   const newCents = intonation.intervalToCents(REFERENCE_FREQ, newPitch)
 
-    if (newCents < centsFloor) { setCentsFloor(newCents - pf.CENTS_AROUND_PITCH_EXTREMA) }
-    if (newCents > centsCeil) { setCentsCeil(newCents + pf.CENTS_AROUND_PITCH_EXTREMA) }
-  }
+  //   if (newCents < centsFloor) { setCentsFloor(newCents - pf.CENTS_AROUND_PITCH_EXTREMA) }
+  //   if (newCents > centsCeil) { setCentsCeil(newCents + pf.CENTS_AROUND_PITCH_EXTREMA) }
+  // }
   const refreshWindowHeight = () => { setWindowHeight(DEFAULT_FREQ_FLOOR, DEFAULT_FREQ_CEIL) }
 
 
@@ -58,10 +59,13 @@ export function PitchFrame(props: PitchProps) {
   const getPointsFromYValues = (yValues: number[]) => {
     const points = yValues
       .map((value, ix) => {
+        const prevValue = yValues.at(ix - 1) ?? -1
+
         return `${
-          (value === -1 || yValues.at(ix - 1) === -1)
+          (value === -1 || prevValue === -1 || prevValue > pf.LIFT_ON_LEAP_RATIO_THRESHOLD * value || prevValue < (1 / pf.LIFT_ON_LEAP_RATIO_THRESHOLD) * value)
            ?
           'M ': ''
+          // 'M ': ''
         }${pf.READING_INCREMENT * ix + pf.PITCH_LINE_DIMS.xOffset} ${value}`
       })
       .join(' ')
@@ -139,7 +143,7 @@ export function PitchFrame(props: PitchProps) {
         <path d={path} stroke="black" strokeWidth={1} fill="none"/>
         {
           pitchPointY > 0 && (
-            <circle r={1} cx={scrollBarX} cy={pitchPointY} fill="black"/> // fill={gradientValByPitch(props.pitch)}
+            <circle r={1} cx={scrollBarX} cy={VBOX_H / 2} fill="black"/> // fill={gradientValByPitch(props.pitch)}
           )
         }
       </g>
