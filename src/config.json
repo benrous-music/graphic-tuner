@@ -5,7 +5,7 @@
     "domHeightPct": 94.4,
     "pitchFrame": {
       "DEFAULT_FREQ_RANGE": [261.6256, 523.2511],
-      "LIMITED_FREQ_RANGE": [120, 2000],
+      "LIMITED_FREQ_RANGE": [100, 2000],
       "VBOX_W": 500,
       "READING_INCREMENT": 2,
       "CENTS_INCREMENT": 100,
@@ -24,8 +24,7 @@
         "fontSize": 4,
         "yOffset": 1.5
       },
-      "VISIBLE_PITCH_RANGE_RATIO": 1.4,
-      "LIFT_ON_LEAP_RATIO_THRESHOLD": 3
+      "VISIBLE_PITCH_RANGE_RATIO": 1.4
     }
   }
 }

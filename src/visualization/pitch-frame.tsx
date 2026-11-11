@@ -1,9 +1,22 @@
+/**
+ * 2026-11-02 idea:
+ *   To eliminate large leaps that occur on the attack of each note that visually crowd the
+ *   graph, we propose the following solution:
+ *   
+ *   A new pitch is graphed if and only if `k` frequencies all within `d` cents of each other
+ *   are detected in series. For example, if `k = 3`, then the system shall only start drawing
+ *   a new pitch marker if 3 frequency readings from the microphone fall within `d` cents of
+ *   each other. The goal of this process is to eliminate visually distracting abberrations
+ *   caused by note attacks (e.g. bow noise) from the graph.
+ * 
+ */
+
 import { intonation } from "@/app/App";
-import { useEffect, useState } from "react";
+import { Pitch } from "@/pitch-processing/tuning/types";
+import { SetStateAction, useEffect, useState } from "react";
 import config from "../config.json";
 import * as math from "./math";
 import { GRADIENT } from "./setup";
-import { PitchProps } from "./types";
 
 
 const pf = config.visualizer.pitchFrame
@@ -13,7 +26,14 @@ const DEFAULT_FREQ_CEIL = pf.DEFAULT_FREQ_RANGE[1];
 const HARD_FREQ_FLOOR = pf.LIMITED_FREQ_RANGE[0];
 const HARD_FREQ_CEIL = pf.LIMITED_FREQ_RANGE[1];
 
-export function PitchFrame(props: PitchProps) {
+const newPitchRatio = 1.4 
+const numPrevValues = 4
+
+export function PitchFrame(props: {
+  pitch: Pitch,
+  setPitch: React.Dispatch<SetStateAction<Pitch>>,
+  viewHeightRatio: number
+}) {
   const REFERENCE_FREQ = intonation.A
   const int2c = (freq: number) => intonation.intervalToCents(REFERENCE_FREQ, freq)
   const VBOX_H = pf.VBOX_W * window.innerHeight / window.innerWidth
@@ -48,17 +68,26 @@ export function PitchFrame(props: PitchProps) {
   const getPointsFromYValues = (yValues: number[]) => {
     const points = yValues
       .map((value, ix) => {
-        const prevValue = yValues.at(ix - 1) ?? -1
+        let prevPitches = []
 
-        return `${
-          (value === -1 || prevValue === -1 || prevValue > pf.LIFT_ON_LEAP_RATIO_THRESHOLD * value || prevValue < (1 / pf.LIFT_ON_LEAP_RATIO_THRESHOLD) * value)
-           ?
-          'M ': ''
-        }${pf.READING_INCREMENT * ix + pf.PITCH_LINE_DIMS.xOffset} ${value}`
+        for (let i = -1; i > -1 - numPrevValues; --i) {
+          const prev = pitches.at(i)
+          if (prev === undefined) {
+            prevPitches.push(-1)
+            continue
+          }
+          const testRatio = Math.max(props.pitch.frequency / prev, prev / props.pitch.frequency)
+          prevPitches.push(testRatio > newPitchRatio ? -1 : prev)
+        }
+
+        const shouldLiftPen = value === -1 || !prevPitches.every(val => val !== -1)
+
+        return shouldLiftPen ? 'M ' : `${pf.READING_INCREMENT * ix + pf.PITCH_LINE_DIMS.xOffset} ${value}`
+
       })
       .join(' ')
     
-    return `${points.charAt(0) === 'M' ? '' : 'M '}${points}`
+    return `${points.charAt(0) !== 'M' ? 'M' : ''}${points}`
   }
 
   const getPointsFromPitches = () => {
@@ -66,7 +95,7 @@ export function PitchFrame(props: PitchProps) {
     return getPointsFromYValues(yVals)
   }
   
-
+  
   useEffect(() => {
     if (scrollBarX > pf.VBOX_W) {
       setScrollBarX(pf.PITCH_LINE_DIMS.xOffset)
@@ -76,11 +105,11 @@ export function PitchFrame(props: PitchProps) {
       pitches.push(props.pitch.frequency)
       setPitches(pitches)
     }
-
+    
     if (props.pitch.frequency < HARD_FREQ_CEIL && props.pitch.frequency > HARD_FREQ_FLOOR) {
       setWindowHeight(
-        props.pitch.frequency * 1 / pf.VISIBLE_PITCH_RANGE_RATIO,
-        props.pitch.frequency * pf.VISIBLE_PITCH_RANGE_RATIO
+        props.pitch.frequency * 1 / props.viewHeightRatio, // pf.VISIBLE_PITCH_RANGE_RATIO,
+        props.pitch.frequency * props.viewHeightRatio // pf.VISIBLE_PITCH_RANGE_RATIO
       )
     }
   }, [props.pitch.frequency])
