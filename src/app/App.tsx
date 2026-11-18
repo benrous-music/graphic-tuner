@@ -1,3 +1,5 @@
+// We are people of action we have no need for syllabi
+
 import { EqualTemperamentIntonation } from '@/pitch-processing/tuning/tune';
 import { Pitch } from '@/pitch-processing/tuning/types';
 import { Graph } from '@/visualization/graph';
@@ -22,8 +24,6 @@ export default function App() {
 
 const styles = StyleSheet.create({
   container: {
-    justifyContent: 'center',
-    alignItems: 'center',
     height: '100%',
     width: '100%',
     backgroundColor: '#ecf0f1',

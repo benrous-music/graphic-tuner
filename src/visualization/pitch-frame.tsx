@@ -32,11 +32,12 @@ const numPrevValues = 4
 export function PitchFrame(props: {
   pitch: Pitch,
   setPitch: React.Dispatch<SetStateAction<Pitch>>,
-  viewHeightRatio: number
+  viewHeightRatio: number,
+  vboxHeightRatio: number
 }) {
   const REFERENCE_FREQ = intonation.A
   const int2c = (freq: number) => intonation.intervalToCents(REFERENCE_FREQ, freq)
-  const VBOX_H = pf.VBOX_W * window.innerHeight / window.innerWidth
+  const VBOX_H = props.vboxHeightRatio * pf.VBOX_W * innerHeight / innerWidth // 0.45 * innerHeight
 
   const [centsFloor, setCentsFloor] = useState<number>(int2c(DEFAULT_FREQ_FLOOR))
   const [centsCeil, setCentsCeil] = useState<number>(int2c(DEFAULT_FREQ_CEIL))
@@ -120,7 +121,8 @@ export function PitchFrame(props: {
 
 
   return (
-    <svg viewBox={`0 0 ${pf.VBOX_W} ${VBOX_H}`} xmlns="http://www.w3.org/2000/svg">
+    <svg width="100%" viewBox={`0 0 ${pf.VBOX_W} ${VBOX_H}`} xmlns="http://www.w3.org/2000/svg">
+    {/* <svg viewBox={`0 0 ${pf.VBOX_W} ${VBOX_H}`} xmlns="http://www.w3.org/2000/svg"> */}
       <defs>
         <linearGradient id="GradientWindow" gradientTransform="rotate(90)">
           {

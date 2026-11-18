@@ -50,7 +50,7 @@ export function ColorBar(props: { pitch: Pitch }) {
   const toleranceThickness = 0
 
   return (
-    <svg viewBox={`0 0 ${VBOX_W} ${VBOX_H}`} xmlns="http://www.w3.org/2000/svg">
+    <svg xmlns="http://www.w3.org/2000/svg">
       <rect
         x={0}
         y={VBOX_H / 2 + VBOX_H * inTuneTolerance - toleranceThickness / 2}

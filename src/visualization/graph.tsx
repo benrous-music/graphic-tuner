@@ -7,66 +7,93 @@ import { PitchReadout } from "./pitch-readout";
 import { GRADIENT } from "./setup";
 import { PitchProps } from "./types";
 
-const SIDE_BAR_WIDTH_PCT = 7;
-const PITCH_FRAME_WIDTH_PCT = 93;
-const GRAPH_WIDTH_PCT = 98;
-const COLOR_BAR_HEIGHT_PCT = 56;
+const GRAPH_WIDTH_PCT = 100;
+
+const colorbarHeights = {
+  expanded: 86.3,
+  collapsed: 94.4
+}
+
+const sidebarWidths = {
+  expanded: 7,
+  collapsed: 2
+}
+
+const pitchFrameWidthPcts = {
+  expanded: 95.4,
+  collapsed: 100.6
+}
+
+const pitchFrameHeightRatios = {
+  expanded: 1.111,
+  collapsed: 1.053
+}
 
 export function Graph(props: PitchProps) {
   const [viewHeightRatio, setViewHeightRatio] = useState<number>(1.40)
+  const [sidebarExpanded, setSidebarExpanded] = useState<boolean>(true)
 
   return (
     <>
       <View style={styles.graph}>
-        <View style={styles.pitchSideBar}>
-          <View style={styles.readout}>
-            <PitchReadout pitch={props.pitch}/>
-          </View>
-          <View style={styles.colorBar}>
+        <View 
+          style={{
+            width: `${sidebarExpanded ? sidebarWidths.expanded : sidebarWidths.collapsed}%`,
+            display: "flex",
+            flexDirection: "column",
+            gap: 11
+          }}
+          onPointerDown={() => setSidebarExpanded(!sidebarExpanded)}
+        >
+          {
+            sidebarExpanded && (
+              <View style={styles.readout}>
+                <PitchReadout pitch={props.pitch}/>
+              </View>
+            )
+          }
+          <View 
+            style={{
+              height: `${sidebarExpanded ? colorbarHeights.expanded : colorbarHeights.collapsed}%`,
+              width: "100%",
+              backgroundImage: constructGradientStyle(GRADIENT),
+              borderRadius: 8
+            }}
+          >
             <ColorBar pitch={props.pitch}/>
           </View>
         </View>
-        <View style={styles.pitchFrame}>
-          <PitchFrame pitch={props.pitch} setPitch={props.setPitch} viewHeightRatio={viewHeightRatio}/>
+        <View 
+          style={{
+            height: `${config.visualizer.domHeightPct}%`,
+            width: `${sidebarExpanded ? pitchFrameWidthPcts.expanded : pitchFrameWidthPcts.collapsed}%`,
+            borderColor: "#000"
+          }}
+        >
+          <PitchFrame
+            pitch={props.pitch}
+            setPitch={props.setPitch}
+            viewHeightRatio={viewHeightRatio}
+            vboxHeightRatio={sidebarExpanded ? pitchFrameHeightRatios.expanded : pitchFrameHeightRatios.collapsed}
+          />
         </View>
       </View>
-      <View style={styles.controlBar}>
+      {/* <View style={styles.controlBar}>
         <input type="range" min={1.05} max={2.45} step={0.05} 
           onChange={e => { setViewHeightRatio(parseFloat(e.target.value)) }}
         />
-      </View>
+      </View> */}
     </>
   )
 }
 
 const styles = StyleSheet.create({
-  pitchSideBar: {
-    // styles for the side bar containing both the color bar
-    // and the numerical pitch/intonation readout
-    width: `${SIDE_BAR_WIDTH_PCT}%`,
-    display: "flex",
-    flexDirection: "column",
-    gap: 11,
-  },
   readout: {
     borderWidth: 2,
     borderRadius: 8,
     justifyContent: "center",
     alignItems: "center",
     backgroundColor: "#fff"
-  },
-  colorBar: {
-    // height: `${config.visualizer.domHeightPct}%`,
-    height: `${COLOR_BAR_HEIGHT_PCT}%`,
-    backgroundImage: constructGradientStyle(GRADIENT),
-    borderRadius: 8
-  },
-  pitchFrame: {
-    height: `${config.visualizer.domHeightPct}%`,
-    width: `${PITCH_FRAME_WIDTH_PCT}%`,
-    borderColor: "#000",
-    textAlign: "center",
-    textAlignVertical: "center"
   },
   controlBar: {
     position: "fixed",
@@ -78,8 +105,6 @@ const styles = StyleSheet.create({
   graph: {
     display: "flex",
     flexDirection: "row",
-    gap: 15,
-    width: `${GRAPH_WIDTH_PCT}%`,
-    margin: "2%"
+    width: `${GRAPH_WIDTH_PCT}%`
   },
 })
