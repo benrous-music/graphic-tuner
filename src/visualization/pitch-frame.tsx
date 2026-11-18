@@ -153,7 +153,7 @@ export function PitchFrame(props: {
                   >
                     {pitch.pitchClass}{pitch.octave}
                   </text>
-                  <rect x={pf.PITCH_LINE_DIMS.xOffset} y={yValue} width={pf.VBOX_W} height={pf.PITCH_LINE_DIMS.width}/>
+                  <rect x={pf.PITCH_LINE_DIMS.xOffset} y={yValue} width={pf.VBOX_W - pf.PITCH_LINE_DIMS.xOffset} height={pf.PITCH_LINE_DIMS.width}/>
                 </g>
               )
             })
