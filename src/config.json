@@ -1,4 +1,9 @@
 {
+  "theme": {
+    "backgroundColor": "#3b4052",
+    "borderColor": "#cbe6ff",
+    "pitchTextColor": "#cbe6ff"
+  },
   "visualizer": {
     "pitchLineCentsRange": [-3000, 4000],
     "pitchReadingHorizontalSpacing": 1,

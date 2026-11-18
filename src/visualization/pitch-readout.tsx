@@ -1,5 +1,6 @@
 import { Pitch } from "@/pitch-processing/tuning/types";
 import { Text, View } from "react-native";
+import config from "../config.json";
 
 function precision(n: number, decimalPlaces: number): number {
   return Math.round(n * (10 ** decimalPlaces)) / (10 ** decimalPlaces)
@@ -24,7 +25,8 @@ export function PitchReadout(props: { pitch: Pitch }) {
           fontWeight: "bold",
           fontSize: 18,
           width: "100%",
-          textAlign: "center"
+          textAlign: "center",
+          color: config.theme.pitchTextColor
         }}>
           {props.pitch.pitchClass}
           {props.pitch.octave}
@@ -35,10 +37,10 @@ export function PitchReadout(props: { pitch: Pitch }) {
           display: "flex",
           flexDirection: "row",
         }}>
-          <Text>
+          <Text style={{color: config.theme.pitchTextColor}}>
             {frequency}
           </Text>
-          <Text>
+          <Text style={{color: config.theme.pitchTextColor}}>
             {props.pitch.isFlat && "–"}{props.pitch.isSharp && "+"}
             {precision(props.pitch.intonation, 0)}&cent;
           </Text>

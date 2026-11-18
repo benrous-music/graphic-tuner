@@ -152,10 +152,17 @@ export function PitchFrame(props: {
                     y={yValue + pf.PITCH_LABEL_DIMS.yOffset}
                     fontSize={pf.PITCH_LABEL_DIMS.fontSize}
                     fontStyle="italic"
+                    fill={config.theme.pitchTextColor}
                   >
                     {pitch.pitchClass}{pitch.octave}
                   </text>
-                  <rect x={pf.PITCH_LINE_DIMS.xOffset} y={yValue} width={pf.VBOX_W - pf.PITCH_LINE_DIMS.xOffset} height={pf.PITCH_LINE_DIMS.width}/>
+                  <rect
+                    x={pf.PITCH_LINE_DIMS.xOffset}
+                    y={yValue}
+                    width={pf.VBOX_W - pf.PITCH_LINE_DIMS.xOffset}
+                    height={pf.PITCH_LINE_DIMS.width}
+                    fill={config.theme.borderColor}
+                  />
                 </g>
               )
             })
@@ -198,8 +205,8 @@ export function PitchFrame(props: {
         x={0} y={0}
         width={pf.VBOX_W} height={VBOX_H}
         fill="#00000000"
-        stroke="#000"
-        strokeWidth={3}
+        stroke={config.theme.borderColor}
+        strokeWidth={1}
       />
     </svg>
   )
