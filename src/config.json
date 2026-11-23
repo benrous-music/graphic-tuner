@@ -29,7 +29,8 @@
         "fontSize": 4,
         "yOffset": 1.5
       },
-      "VISIBLE_PITCH_RANGE_RATIO": 1.4
+      "VISIBLE_PITCH_RANGE_RATIO": 1.4,
+      "WINDOW_RESIZE_THRESHOLD_CENTS": 100
     }
   }
 }

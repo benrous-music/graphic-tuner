@@ -21,10 +21,11 @@ import { GRADIENT } from "./setup";
 
 const pf = config.visualizer.pitchFrame
 
-const DEFAULT_FREQ_FLOOR = pf.DEFAULT_FREQ_RANGE[0];
-const DEFAULT_FREQ_CEIL = pf.DEFAULT_FREQ_RANGE[1];
-const HARD_FREQ_FLOOR = pf.LIMITED_FREQ_RANGE[0];
-const HARD_FREQ_CEIL = pf.LIMITED_FREQ_RANGE[1];
+const DISCRETE_RESIZE_THRESHOLD = pf.WINDOW_RESIZE_THRESHOLD_CENTS
+const DEFAULT_FREQ_FLOOR        = pf.DEFAULT_FREQ_RANGE[0]
+const DEFAULT_FREQ_CEIL         = pf.DEFAULT_FREQ_RANGE[1]
+const HARD_FREQ_FLOOR           = pf.LIMITED_FREQ_RANGE[0]
+const HARD_FREQ_CEIL            = pf.LIMITED_FREQ_RANGE[1]
 
 const newPitchRatio = 1.4 
 const numPrevValues = 4
@@ -98,20 +99,37 @@ export function PitchFrame(props: {
   
   
   useEffect(() => {
+    const dynamicResize = () => {
+      if (props.pitch.frequency < HARD_FREQ_CEIL && props.pitch.frequency > HARD_FREQ_FLOOR) {
+        setWindowHeight(
+          props.pitch.frequency * 1 / props.viewHeightRatio, // pf.VISIBLE_PITCH_RANGE_RATIO,
+          props.pitch.frequency * props.viewHeightRatio // pf.VISIBLE_PITCH_RANGE_RATIO
+        )
+      }
+    }
+
+    const staticResize = () => {
+      setCentsFloor(centsFloor - 0.001)
+      setCentsCeil(centsCeil - 0.001)
+    }
+
+
     if (scrollBarX > pf.VBOX_W) {
+      dynamicResize()
+
       setScrollBarX(pf.PITCH_LINE_DIMS.xOffset)
       setPitches([])
     } else {
+      const nextY = calculateYFromFreq(props.pitch.frequency)
+      const nextYDiff = Math.abs(nextY - VBOX_H / 2)
+      const centThreshold = DISCRETE_RESIZE_THRESHOLD * VBOX_H / (centsCeil - centsFloor)
+
+      if (nextYDiff > centThreshold) { dynamicResize() }
+      else { staticResize() }
+
       setScrollBarX(scrollBarX + pf.READING_INCREMENT)
       pitches.push(props.pitch.frequency)
       setPitches(pitches)
-    }
-    
-    if (props.pitch.frequency < HARD_FREQ_CEIL && props.pitch.frequency > HARD_FREQ_FLOOR) {
-      setWindowHeight(
-        props.pitch.frequency * 1 / props.viewHeightRatio, // pf.VISIBLE_PITCH_RANGE_RATIO,
-        props.pitch.frequency * props.viewHeightRatio // pf.VISIBLE_PITCH_RANGE_RATIO
-      )
     }
   }, [props.pitch.frequency])
 
