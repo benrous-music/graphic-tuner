@@ -31,21 +31,21 @@ const newPitchRatio = 1.4
 const numPrevValues = 4
 
 export function PitchFrame(props: {
-  pitch: Pitch,
-  setPitch: React.Dispatch<SetStateAction<Pitch>>,
+  pitch:           Pitch,
+  setPitch:        React.Dispatch<SetStateAction<Pitch>>,
   viewHeightRatio: number,
   vboxHeightRatio: number
 }) {
   const REFERENCE_FREQ = intonation.A
-  const int2c = (freq: number) => intonation.intervalToCents(REFERENCE_FREQ, freq)
-  const VBOX_H = props.vboxHeightRatio * pf.VBOX_W * innerHeight / innerWidth // 0.45 * innerHeight
+  const int2c          = (freq: number) => intonation.intervalToCents(REFERENCE_FREQ, freq)
+  const VBOX_H         = props.vboxHeightRatio * pf.VBOX_W * innerHeight / innerWidth // 0.45 * innerHeight
 
   const [centsFloor, setCentsFloor] = useState<number>(int2c(DEFAULT_FREQ_FLOOR))
-  const [centsCeil, setCentsCeil] = useState<number>(int2c(DEFAULT_FREQ_CEIL))
+  const [centsCeil,  setCentsCeil ] = useState<number>(int2c(DEFAULT_FREQ_CEIL) )
 
   const setWindowHeight = (freqMin: number, freqMax: number) => {
     const centsMin = int2c(freqMin < HARD_FREQ_FLOOR ? HARD_FREQ_FLOOR : freqMin)
-    const centsMax = int2c(freqMax > HARD_FREQ_CEIL ? HARD_FREQ_CEIL : freqMax)
+    const centsMax = int2c(freqMax > HARD_FREQ_CEIL  ? HARD_FREQ_CEIL  : freqMax)
     if (!(centsMin < centsMax)) { refreshWindowHeight() }
 
     setCentsFloor(centsMin)
@@ -54,9 +54,9 @@ export function PitchFrame(props: {
   const refreshWindowHeight = () => { setWindowHeight(DEFAULT_FREQ_FLOOR, DEFAULT_FREQ_CEIL) }
 
 
-  const [scrollBarX, setScrollBarX] = useState<number>(pf.PITCH_LINE_DIMS.xOffset)
-  const [pitches, setPitches] = useState<number[]>([])
-  const [path, setPath] = useState<string>("")
+  const [scrollBarX, setScrollBarX] = useState<number  >(pf.PITCH_LINE_DIMS.xOffset)
+  const [pitches,    setPitches   ] = useState<number[]>([])
+  const [path,       setPath      ] = useState<string  >("")
 
 
   const calculateYFromCents = (cents: number) => {
@@ -64,7 +64,7 @@ export function PitchFrame(props: {
     return Number.isNaN(yValue) ? -1 : yValue
   }
   const calculateYFromFreq = (freq: number) => { return calculateYFromCents(int2c(freq)) }
-  const pitchPointY = calculateYFromFreq(props.pitch.frequency)
+  const pitchPointY        = calculateYFromFreq(props.pitch.frequency)
 
 
   const getPointsFromYValues = (yValues: number[]) => {
@@ -110,9 +110,8 @@ export function PitchFrame(props: {
 
     const staticResize = () => {
       setCentsFloor(centsFloor - 0.001)
-      setCentsCeil(centsCeil - 0.001)
+      setCentsCeil (centsCeil  - 0.001)
     }
-
 
     if (scrollBarX > pf.VBOX_W) {
       dynamicResize()
@@ -120,8 +119,8 @@ export function PitchFrame(props: {
       setScrollBarX(pf.PITCH_LINE_DIMS.xOffset)
       setPitches([])
     } else {
-      const nextY = calculateYFromFreq(props.pitch.frequency)
-      const nextYDiff = Math.abs(nextY - VBOX_H / 2)
+      const nextY         = calculateYFromFreq(props.pitch.frequency)
+      const nextYDiff     = Math.abs(nextY - VBOX_H / 2)
       const centThreshold = DISCRETE_RESIZE_THRESHOLD * VBOX_H / (centsCeil - centsFloor)
 
       if (nextYDiff > centThreshold) { dynamicResize() }
@@ -140,15 +139,14 @@ export function PitchFrame(props: {
 
   return (
     <svg width="100%" viewBox={`0 0 ${pf.VBOX_W} ${VBOX_H}`} xmlns="http://www.w3.org/2000/svg">
-    {/* <svg viewBox={`0 0 ${pf.VBOX_W} ${VBOX_H}`} xmlns="http://www.w3.org/2000/svg"> */}
       <defs>
         <linearGradient id="GradientWindow" gradientTransform="rotate(90)">
           {
             GRADIENT.map((stop, ix) => (
               <stop
-                key={ix}
-                offset={`${stop.position * 100}%`}
-                stopColor={`rgb(${stop.r}, ${stop.g}, ${stop.b})`}
+                key       = {ix}
+                offset    = {`${stop.position * 100}%`}
+                stopColor = {`rgb(${stop.r}, ${stop.g}, ${stop.b})`}
               />
             ))
           }
@@ -160,26 +158,26 @@ export function PitchFrame(props: {
           math.range(pf.WINDOW_MIN_CENTS, pf.WINDOW_MAX_CENTS, pf.CENTS_INCREMENT)
             .map((cents, ix) => {
               const yValue = calculateYFromCents(cents) - 0.1
-              const freq = intonation.centsToInterval(intonation.A, cents)
-              const pitch = intonation.calculateIntonation(freq)
+              const freq   = intonation.centsToInterval(intonation.A, cents)
+              const pitch  = intonation.calculateIntonation(freq)
 
               return (
                 <g key={ix}>
                   <text
-                    x={pf.PITCH_LABEL_DIMS.startOffset}
-                    y={yValue + pf.PITCH_LABEL_DIMS.yOffset}
-                    fontSize={pf.PITCH_LABEL_DIMS.fontSize}
-                    fontStyle="italic"
-                    fill={config.theme.pitchTextColor}
+                    x         = {pf.PITCH_LABEL_DIMS.startOffset}
+                    y         = {yValue + pf.PITCH_LABEL_DIMS.yOffset}
+                    fontSize  = {pf.PITCH_LABEL_DIMS.fontSize}
+                    fontStyle = "italic"
+                    fill      = {config.theme.pitchTextColor}
                   >
                     {pitch.pitchClass}{pitch.octave}
                   </text>
                   <rect
-                    x={pf.PITCH_LINE_DIMS.xOffset}
-                    y={yValue}
-                    width={pf.VBOX_W - pf.PITCH_LINE_DIMS.xOffset}
-                    height={pf.PITCH_LINE_DIMS.width}
-                    fill={config.theme.borderColor}
+                    x      = {pf.PITCH_LINE_DIMS.xOffset}
+                    y      = {yValue}
+                    width  = {pf.VBOX_W - pf.PITCH_LINE_DIMS.xOffset}
+                    height = {pf.PITCH_LINE_DIMS.width}
+                    fill   = {config.theme.borderColor}
                   />
                 </g>
               )
@@ -196,12 +194,12 @@ export function PitchFrame(props: {
               
               return (
                 <rect
-                  key={ix}
-                  x={0}
-                  y={calculateYFromCents(cents)}
-                  width={pf.VBOX_W}
-                  height={gradientWindowHeight}
-                  fill="url(#GradientWindow)"
+                  key    = {ix}
+                  x      = {0}
+                  y      = {calculateYFromCents(cents)}
+                  width  = {pf.VBOX_W}
+                  height = {gradientWindowHeight}
+                  fill   = "url(#GradientWindow)"
                 />
               )
             })
@@ -219,12 +217,13 @@ export function PitchFrame(props: {
 
       <rect x={scrollBarX} y={VBOX_H - 5} width={pf.SCROLLBAR_DIMS.width} height={pf.SCROLLBAR_DIMS.height}/>
 
-      <rect
-        x={0} y={0}
-        width={pf.VBOX_W} height={VBOX_H}
-        fill="#00000000"
-        stroke={config.theme.borderColor}
-        strokeWidth={1}
+      <rect 
+        x           = {0}
+        y           = {0}
+        width       = {pf.VBOX_W} height={VBOX_H}
+        fill        = "#00000000"
+        stroke      = {config.theme.borderColor}
+        strokeWidth = {1}
       />
     </svg>
   )
