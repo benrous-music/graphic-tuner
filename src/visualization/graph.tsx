@@ -10,38 +10,44 @@ import { PitchProps } from "./types";
 const GRAPH_WIDTH_PCT = 100;
 
 const colorbarHeights = {
-  expanded: 86.3,
+  expanded:  86.3,
   collapsed: 94.4
 }
 
 const sidebarWidths = {
-  expanded: 7,
+  expanded:  7,
   collapsed: 2
 }
 
 const pitchFrameWidthPcts = {
-  expanded: 95.4,
+  expanded:  95.4,
   collapsed: 100.6
 }
 
 const pitchFrameHeightRatios = {
-  expanded: 1.111,
+  expanded:  1.111,
   collapsed: 1.053
 }
 
 export function Graph(props: PitchProps) {
-  const [viewHeightRatio, setViewHeightRatio] = useState<number>(1.40)
-  const [sidebarExpanded, setSidebarExpanded] = useState<boolean>(true)
+  const [viewHeightRatio,   setViewHeightRatio]   = useState<number    >(1.40)
+  const [sidebarExpanded,   setSidebarExpanded]   = useState<boolean   >(true)
+  const [staticPitchFrames, setStaticPitchFrames] = useState<number[][]>([])
+
+  function savePitchFrame(pitchFrame: number[]) {
+    staticPitchFrames.push(pitchFrame)
+    setStaticPitchFrames(staticPitchFrames)
+  }
 
   return (
     <>
       <View style={styles.graph}>
         <View 
           style={{
-            width: `${sidebarExpanded ? sidebarWidths.expanded : sidebarWidths.collapsed}%`,
-            display: "flex",
+            width:         `${sidebarExpanded ? sidebarWidths.expanded : sidebarWidths.collapsed}%`,
+            display:       "flex",
             flexDirection: "column",
-            gap: 11
+            gap:           11
           }}
           onPointerDown={() => setSidebarExpanded(!sidebarExpanded)}
         >
@@ -54,10 +60,10 @@ export function Graph(props: PitchProps) {
           }
           <View 
             style={{
-              height: `${sidebarExpanded ? colorbarHeights.expanded : colorbarHeights.collapsed}%`,
-              width: "100%",
+              height:          `${sidebarExpanded ? colorbarHeights.expanded : colorbarHeights.collapsed}%`,
+              width:           "100%",
               backgroundImage: constructGradientStyle(GRADIENT),
-              borderRadius: 8
+              borderRadius:    8
             }}
           >
             <ColorBar pitch={props.pitch}/>
@@ -65,16 +71,17 @@ export function Graph(props: PitchProps) {
         </View>
         <View 
           style={{
-            height: `${config.visualizer.domHeightPct}%`,
-            width: `${sidebarExpanded ? pitchFrameWidthPcts.expanded : pitchFrameWidthPcts.collapsed}%`,
+            height:      `${config.visualizer.domHeightPct}%`,
+            width:       `${sidebarExpanded ? pitchFrameWidthPcts.expanded : pitchFrameWidthPcts.collapsed}%`,
             borderColor: "#000"
           }}
         >
           <PitchFrame
-            pitch={props.pitch}
-            setPitch={props.setPitch}
-            viewHeightRatio={viewHeightRatio}
-            vboxHeightRatio={sidebarExpanded ? pitchFrameHeightRatios.expanded : pitchFrameHeightRatios.collapsed}
+            pitch           = {props.pitch}
+            setPitch        = {props.setPitch}
+            viewHeightRatio = {viewHeightRatio}
+            vboxHeightRatio = {sidebarExpanded ? pitchFrameHeightRatios.expanded : pitchFrameHeightRatios.collapsed}
+            savePitchFrame  = {savePitchFrame}
           />
           {/* <StaticPitchFrame
             pitches={[400, 400, 400, 400, 400, 500, 500, 440, 440, 600, 220, 220, 220, 220, 220, -1, 400, 400, 400, 400, 400]}
@@ -94,23 +101,23 @@ export function Graph(props: PitchProps) {
 
 const styles = StyleSheet.create({
   readout: {
-    borderWidth: 2,
-    borderRadius: 8,
-    justifyContent: "center",
-    alignItems: "center",
+    borderWidth:     2,
+    borderRadius:    8,
+    justifyContent:  "center",
+    alignItems:      "center",
     backgroundColor: config.theme.backgroundColor,
-    borderColor: config.theme.borderColor
+    borderColor:     config.theme.borderColor
   },
   controlBar: {
-    position: "fixed",
-    bottom: 0,
-    width: "100%",
-    height: "5%",
+    position:        "fixed",
+    bottom:          0,
+    width:           "100%",
+    height:          "5%",
     backgroundColor: "#0004"
   },
   graph: {
-    display: "flex",
+    display:       "flex",
     flexDirection: "row",
-    width: `${GRAPH_WIDTH_PCT}%`
+    width:         `${GRAPH_WIDTH_PCT}%`
   },
 })

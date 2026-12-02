@@ -35,7 +35,8 @@ export function PitchFrame(props: {
   pitch:           Pitch,
   setPitch:        React.Dispatch<SetStateAction<Pitch>>,
   viewHeightRatio: number,
-  vboxHeightRatio: number
+  vboxHeightRatio: number,
+  savePitchFrame:  (pitchFrame: number[]) => void
 }) {
   const REFERENCE_FREQ = intonation.A
   const int2c          = (freq: number) => intonation.intervalToCents(REFERENCE_FREQ, freq)
@@ -118,6 +119,7 @@ export function PitchFrame(props: {
       dynamicResize()
 
       setScrollBarX(pf.PITCH_LINE_DIMS.xOffset)
+      props.savePitchFrame(pitches)
       setPitches([])
     } else {
       const nextY         = calculateYFromFreq(props.pitch.frequency)
