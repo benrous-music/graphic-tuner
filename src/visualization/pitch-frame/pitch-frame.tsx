@@ -16,8 +16,8 @@ import { Pitch } from "@/pitch-processing/tuning/types";
 import { SetStateAction, useEffect, useState } from "react";
 import config from "../../config.json";
 import * as math from "../math";
-import { GRADIENT } from "../setup";
 import { PitchAxisLine } from "./axis-line";
+import { GradientDef } from "./gradient";
 
 
 const pf = config.visualizer.pitchFrame
@@ -140,19 +140,7 @@ export function PitchFrame(props: {
 
   return (
     <svg width="100%" viewBox={`0 0 ${pf.VBOX_W} ${VBOX_H}`} xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="GradientWindow" gradientTransform="rotate(90)">
-          {
-            GRADIENT.map((stop, ix) => (
-              <stop
-                key       = {ix}
-                offset    = {`${stop.position * 100}%`}
-                stopColor = {`rgb(${stop.r}, ${stop.g}, ${stop.b})`}
-              />
-            ))
-          }
-        </linearGradient>
-      </defs>
+      <GradientDef/>
 
       <g>
         {
