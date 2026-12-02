@@ -45,12 +45,12 @@ export function gradientValByPitch(pitch: Pitch) {
 
 export function ColorBar(props: { pitch: Pitch }) {
   const scrollThickness = 4
-  const scrollYPos = VBOX_H - ( VBOX_H * intonationProportionFromPitch(props.pitch) - scrollThickness / 2)
+  const scrollYPos = VBOX_H  - ( VBOX_H * intonationProportionFromPitch(props.pitch) - scrollThickness / 2 )
 
   const toleranceThickness = 0
 
   return (
-    <svg xmlns="http://www.w3.org/2000/svg">
+    <svg xmlns="http://www.w3.org/2000/svg" height="100%">
       <rect
         x={0}
         y={VBOX_H / 2 + VBOX_H * inTuneTolerance - toleranceThickness / 2}
@@ -65,14 +65,6 @@ export function ColorBar(props: { pitch: Pitch }) {
         width={VBOX_W}
         fill="black"
       />
-      <rect
-        x={0}
-        y={VBOX_H / 2 - toleranceThickness / 2}
-        height={1}
-        width={VBOX_W}
-        fill="black"
-      />
-
       <rect x={0} y={scrollYPos} width={VBOX_W} height={scrollThickness} fill="white"/>
     </svg>
   )
