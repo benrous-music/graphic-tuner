@@ -2,6 +2,7 @@ import { intonation } from "@/app/App";
 import config from "../../config.json";
 import * as math from "../math";
 import { GRADIENT } from "../setup";
+import { PitchAxisLine } from "./axis-line";
 
 
 const pf = config.visualizer.pitchFrame
@@ -83,27 +84,7 @@ export function StaticPitchFrame(props: {
               const yValue = calculateYFromCents(cents) - 0.1
               const freq   = intonation.centsToInterval(intonation.A, cents)
               const pitch  = intonation.calculateIntonation(freq)
-
-              return (
-                <g key={ix}>
-                  <text
-                    x         = {pf.PITCH_LABEL_DIMS.startOffset}
-                    y         = {yValue + pf.PITCH_LABEL_DIMS.yOffset}
-                    fontSize  = {pf.PITCH_LABEL_DIMS.fontSize}
-                    fontStyle = "italic"
-                    fill      = {config.theme.pitchTextColor}
-                  >
-                    {pitch.pitchClass}{pitch.octave}
-                  </text>
-                  <rect
-                    x      = {pf.PITCH_LINE_DIMS.xOffset}
-                    y      = {yValue}
-                    width  = {pf.VBOX_W - pf.PITCH_LINE_DIMS.xOffset}
-                    height = {pf.PITCH_LINE_DIMS.width}
-                    fill   = {config.theme.borderColor}
-                  />
-                </g>
-              )
+              return ( <PitchAxisLine yValue={yValue} pitch={pitch}/> )
             })
         }
       </g>
