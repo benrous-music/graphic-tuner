@@ -138,10 +138,9 @@ export function PitchFrame(props: {
   }, [centsFloor, centsCeil])
 
 
-  return (
-    <svg width="100%" viewBox={`0 0 ${pf.VBOX_W} ${VBOX_H}`} xmlns="http://www.w3.org/2000/svg">
-      <GradientDef/>
 
+  function Axes() {
+    return (
       <g>
         {
           math.range(pf.WINDOW_MIN_CENTS, pf.WINDOW_MAX_CENTS, pf.CENTS_INCREMENT)
@@ -150,42 +149,69 @@ export function PitchFrame(props: {
               const freq   = intonation.centsToInterval(intonation.A, cents)
               const pitch  = intonation.calculateIntonation(freq)
 
-              return ( <PitchAxisLine yValue={yValue} pitch={pitch}/> )
+              return ( <PitchAxisLine key={ix} yValue={yValue} pitch={pitch}/> )
             })
         }
       </g>
+    )
+  }
+
+  function GradientBackdrop() {
+    return (
+      <g mask="url(#pitch-line)">
+        {
+          math.range(pf.WINDOW_MIN_CENTS + pf.CENTS_INCREMENT / 2, pf.WINDOW_MAX_CENTS - pf.CENTS_INCREMENT / 2, pf.CENTS_INCREMENT)
+          .map((cents, ix) => {
+            const gradientWindowHeight = calculateYFromCents(0) - calculateYFromCents(pf.CENTS_INCREMENT)
+            
+            return (
+              <rect
+                key    = {ix}
+                x      = {0}
+                y      = {calculateYFromCents(cents)}
+                width  = {pf.VBOX_W}
+                height = {gradientWindowHeight}
+                fill   = "url(#GradientWindow)"
+              />
+            )
+          })
+        }
+      </g>
+    )
+  }
+
+  function PitchLine() {
+    return (
+      <mask id="pitch-line" type="alpha">
+        <path d={path} stroke="white" strokeWidth={1} fill="none"/>
+        {
+          pitchPointY > 0 && (
+            <circle r={1} cx={scrollBarX} cy={pitchPointY} fill="white"/>
+          )
+        }
+      </mask>
+    )
+  }
+
+  function ScrollBar() {
+    return (
+      <rect x={scrollBarX} y={VBOX_H - 5} width={pf.SCROLLBAR_DIMS.width} height={pf.SCROLLBAR_DIMS.height}/>
+    )
+  }
+
+
+  return (
+    <svg width="100%" viewBox={`0 0 ${pf.VBOX_W} ${VBOX_H}`} xmlns="http://www.w3.org/2000/svg">
+      <GradientDef/>
+      
+      <Axes/>
 
       <g>
-        <g mask="url(#pitch-line)">
-          {
-            math.range(pf.WINDOW_MIN_CENTS + pf.CENTS_INCREMENT / 2, pf.WINDOW_MAX_CENTS - pf.CENTS_INCREMENT / 2, pf.CENTS_INCREMENT)
-            .map((cents, ix) => {
-              const gradientWindowHeight = calculateYFromCents(0) - calculateYFromCents(pf.CENTS_INCREMENT)
-              
-              return (
-                <rect
-                  key    = {ix}
-                  x      = {0}
-                  y      = {calculateYFromCents(cents)}
-                  width  = {pf.VBOX_W}
-                  height = {gradientWindowHeight}
-                  fill   = "url(#GradientWindow)"
-                />
-              )
-            })
-          }
-        </g>
-        <mask id="pitch-line" type="alpha">
-          <path d={path} stroke="white" strokeWidth={1} fill="none"/>
-          {
-            pitchPointY > 0 && (
-              <circle r={1} cx={scrollBarX} cy={pitchPointY} fill="white"/>
-            )
-          }
-        </mask>
+        <GradientBackdrop/>
+        <PitchLine/>
       </g>
 
-      <rect x={scrollBarX} y={VBOX_H - 5} width={pf.SCROLLBAR_DIMS.width} height={pf.SCROLLBAR_DIMS.height}/>
+      <ScrollBar/>
 
       <rect 
         x           = {0}
