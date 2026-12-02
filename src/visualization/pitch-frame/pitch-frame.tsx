@@ -14,9 +14,9 @@
 import { intonation } from "@/app/App";
 import { Pitch } from "@/pitch-processing/tuning/types";
 import { SetStateAction, useEffect, useState } from "react";
-import config from "../config.json";
-import * as math from "./math";
-import { GRADIENT } from "./setup";
+import config from "../../config.json";
+import * as math from "../math";
+import { GRADIENT } from "../setup";
 
 
 const pf = config.visualizer.pitchFrame

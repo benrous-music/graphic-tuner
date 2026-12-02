@@ -1,7 +1,7 @@
 import { intonation } from "@/app/App";
-import config from "../config.json";
-import * as math from "./math";
-import { GRADIENT } from "./setup";
+import config from "../../config.json";
+import * as math from "../math";
+import { GRADIENT } from "../setup";
 
 
 const pf = config.visualizer.pitchFrame

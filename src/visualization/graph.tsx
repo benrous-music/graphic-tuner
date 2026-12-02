@@ -2,7 +2,7 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import config from "../config.json";
 import { ColorBar, constructGradientStyle } from "./color-bar";
-import { PitchFrame } from "./pitch-frame";
+import { PitchFrame } from "./pitch-frame/pitch-frame";
 import { PitchReadout } from "./pitch-readout";
 import { GRADIENT } from "./setup";
 import { PitchProps } from "./types";
@@ -76,6 +76,11 @@ export function Graph(props: PitchProps) {
             viewHeightRatio={viewHeightRatio}
             vboxHeightRatio={sidebarExpanded ? pitchFrameHeightRatios.expanded : pitchFrameHeightRatios.collapsed}
           />
+          {/* <StaticPitchFrame
+            pitches={[400, 400, 400, 400, 400, 500, 500, 440, 440, 600, 220, 220, 220, 220, 220, -1, 400, 400, 400, 400, 400]}
+            viewHeightRatio={viewHeightRatio}
+            vboxHeightRatio={sidebarExpanded ? pitchFrameHeightRatios.expanded : pitchFrameHeightRatios.collapsed}
+          /> */}
         </View>
       </View>
       {/* <View style={styles.controlBar}>
