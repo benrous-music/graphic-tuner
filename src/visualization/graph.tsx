@@ -11,7 +11,6 @@ import { PitchProps } from "./types";
 import { ArrowLeft } from "./icons/arrow-left";
 import { ArrowRight } from "./icons/arrow-right";
 
-const GRAPH_WIDTH_PCT = 100;
 
 const colorbarHeights = {
   expanded:  86.3,
@@ -133,11 +132,18 @@ export function Graph(props: PitchProps) {
           position:        "fixed",
           bottom:          0,
           width:           "100%",
-          height:          "5%",
-          backgroundColor: "#fff6"
+          height:          "4%",
+          backgroundColor: "white",
+          flexDirection:   "row",
+          justifyContent:  "space-between"
         }}
       >
-        <View style={{flexDirection: "row", justifyContent: "flex-end", padding: 4}}>
+        <View style={{width: "20%"}}>
+          <input type="range" min={1.05} max={2.45} step={0.05} 
+            onChange={e => { setViewHeightRatio(parseFloat(e.target.value)) }}
+          />
+        </View>
+        <View style={{flexDirection: "row", justifyContent: "flex-end", padding: 0}}>
           <span
             style={{width: "30px", height: "30px", cursor: "pointer"}}
             onClick={() => {goBackOneFrame()}}
@@ -156,11 +162,6 @@ export function Graph(props: PitchProps) {
         </View>
       </View>
 
-      {/* <View style={styles.controlBar}>
-        <input type="range" min={1.05} max={2.45} step={0.05} 
-          onChange={e => { setViewHeightRatio(parseFloat(e.target.value)) }}
-        />
-      </View> */}
     </>
   )
 }
@@ -174,16 +175,10 @@ const styles = StyleSheet.create({
     backgroundColor: config.theme.backgroundColor,
     borderColor:     config.theme.borderColor
   },
-  controlBar: {
-    position:        "fixed",
-    bottom:          0,
-    width:           "100%",
-    height:          "5%",
-    backgroundColor: "#0004"
-  },
   graph: {
     display:       "flex",
     flexDirection: "row",
-    width:         `${GRAPH_WIDTH_PCT}%`
+    width:         "100%",
+    height:        "95%"
   },
 })
