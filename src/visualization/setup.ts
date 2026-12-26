@@ -22,4 +22,21 @@ function interpolateColors(c1: Color, c2: Color, factor: number) {
   return result
 }
 
+function findBoundingColors(position: number) {
+  const stopPositions = GRADIENT.map(color => color.position)
 
+  for (let i = 0; i < stopPositions.length - 1; ++i) {
+    if (position >= stopPositions[i] && position <= stopPositions[i + 1]) {
+        return [GRADIENT[i], GRADIENT[i + 1]]
+    }
+  }
+
+  return [GRADIENT[0], GRADIENT[-1]]
+}
+
+export function getColorInGradient(position: number) {
+  const [lower, upper] = findBoundingColors(position)
+  const adjPos = (position - lower.position) / (upper.position - lower.position)
+
+  return interpolateColors(lower, upper, adjPos)
+}
